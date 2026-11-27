@@ -73,7 +73,7 @@ def first_sentence(html, title=""):
     t = re.sub(r"^Barsa [\w ’'-]+? (?=(?:Elegant|Delicate|Gracefully|Minimal|Subtle|Bold|Inspired)\b)", "", t)
     t = t.replace(" • ", ". ").replace("•", "")
     m = re.match(r"(.{30,200}?[.!])\s", t + " ")
-    out = (m.group(1) if m else t[:160]).strip()
+    out = (m.group(1) if m else (t[:160].rsplit(" ", 1)[0].rstrip(",;:–-") + "." if len(t) > 160 else t)).strip()
     if not m and len(out) > 90:  # run-on bullet text with no full stop: cut at the next capitalised word
         mm = re.match(r"^(.{20,}?[a-z]) (?=[A-Z][a-z]+ )", out)
         if mm: out = mm.group(1) + "."
