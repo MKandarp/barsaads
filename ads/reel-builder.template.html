@@ -34,6 +34,11 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .hooks{display:flex;flex-wrap:wrap;gap:6px}
 .hooks button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:5px 11px;cursor:pointer}
 .hooks button:hover{border-color:var(--gold);background:var(--gold-soft)}
+.tpls{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.tpls button{font:inherit;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.tpls button b{font-weight:600;font-size:14px}
+.tpls button span{font-size:12px;color:var(--mute)}
+.tpls button[aria-checked="true"]{border-color:var(--gold);background:var(--gold-soft);box-shadow:inset 0 0 0 1px var(--gold)}
 .note{font-size:13px;border-radius:6px;padding:8px 10px;background:var(--gold-soft)}
 .note.warn{background:var(--warn-bg);color:var(--warn)}
 .note.ok{color:var(--ok);background:transparent;padding:0}
@@ -98,14 +103,20 @@ canvas{width:100%;max-width:340px;aspect-ratio:9/16;height:auto;border-radius:14
       </div>
 
       <div class="step">
-        <h2>3 · Hook</h2>
+        <h2>3 · Reel style</h2>
+        <div class="tpls" id="tpls" role="radiogroup" aria-label="Reel style"></div>
+        <div class="sub" id="tplDesc"></div>
+      </div>
+
+      <div class="step">
+        <h2>4 · Hook</h2>
         <div class="hooks" id="hooks"></div>
         <div class="row">
-          <label for="l1">Line 1<input id="l1" type="text" maxlength="40"></label>
-          <label for="l2">Line 2 (gold italic)<input id="l2" type="text" maxlength="40"></label>
+          <label for="l1"><span id="l1lab">Line 1</span><input id="l1" type="text" maxlength="60"></label>
+          <label for="l2"><span id="l2lab">Line 2 (gold italic)</span><input id="l2" type="text" maxlength="60"></label>
         </div>
         <div class="row">
-          <label for="tpos">Hook text position
+          <label for="tpos" id="tposWrap">Hook text position
             <select id="tpos"><option value="bottom">Bottom (default)</option><option value="top">Top — when the jewellery sits low</option></select>
           </label>
           <div style="display:flex;align-items:flex-end"><button class="btn" id="ai" hidden>✦ Write 3 hooks with Claude</button></div>
@@ -187,6 +198,30 @@ function kind(){
 }
 function hookIdeas(){
   const k = kind(), pr = $("price").value || "399", noun = {earrings:"earrings", ring:"ring", belt:"belt", set:"set", cuff:"cuff", necklace:"necklace"}[k];
+  const nm = $("name").value || "this";
+  if (tpl === "bold") return [
+    ["Wait", "WAIT.|₹" + pr + "?", `${nm} in anti-tarnish brass. Yes, really.`],
+    ["Stop", "STOP|SCROLLING.", `Your new favourite ${noun} is ₹${pr}.`],
+    ["Shine", "SHINE|ON|REPEAT.", `The ${noun} you'll reach for every single day.`],
+    ["One", "ONE|PIECE.|ALL EYES.", `${nm}. Made to be noticed.`],
+  ];
+  if (tpl === "chat") return [
+    ["Where from?", `where are your ${noun} from?? 😍`, `₹${pr}. Barsa. you're welcome 💛`],
+    ["Gift hint", "what do you want for christmas?? 🎄", "funny you should ask 👀 this. just this."],
+    ["Splurged?", "omg did you splurge on those?", `₹${pr} 😌 Barsa`],
+    ["Wedding", `need ${noun} for the sangeet!!`, "sending you the link rn 💃"],
+  ];
+  if (tpl === "pricedrop") return [
+    ["Same piece", "Same piece.", "Better price."],
+    ["Half price", "Designer detail.", "Half the price."],
+    ["Treat", "You've been eyeing it.", "Now's the time."],
+  ];
+  if (tpl === "showcase") return [
+    ["Every outfit", "One piece.", "Every outfit."],
+    ["Desk to dinner", "Desk to dinner.", "No change needed."],
+    ["Three moods", `One ${noun}.`, "Three moods."],
+    ["Statement", `Statement ${noun}.`, "Not a statement price."],
+  ];
   return [
     ["Statement", `Statement ${noun}.`, "Not a statement price."],
     ["Bold", "Basic outfit?", "Not with these."],
@@ -198,6 +233,22 @@ function hookIdeas(){
     ["NYE", "New Year's Eve.", "Look, done."],
   ];
 }
+const TPL_INFO = {
+  classic:   ["Classic", "Hook → detail → price", "Hook over the model shot, close-up with trust badges, then the price card.", "Line 1", "Line 2 (gold italic)"],
+  bold:      ["Bold Type", "Pattern interrupt", "Big words slam in on gold, the photo pops in a circle, then the price card.", "Big words (use | for a new line)", "Supporting sentence"],
+  chat:      ["Chat", "UGC-style", "A friend's message, your reply, then the product card slides in.", "Friend's message", "Your reply"],
+  pricedrop: ["Price Drop", "Offer / discount", "PRICE DROP stamp, old price struck out, new price slams in.", "Line 1", "Line 2 (gold italic)"],
+  showcase:  ["Showcase", "Styling / 3 panels", "Your hook on top while three photo panels slide up one by one.", "Line 1", "Line 2 (gold italic)"],
+};
+function renderTpls(){
+  const box = $("tpls"); box.replaceChildren();
+  Object.entries(TPL_INFO).forEach(([k, [name, tag]]) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(k === tpl));
+    const bb = document.createElement("b"); bb.textContent = name; const sp = document.createElement("span"); sp.textContent = tag; b.append(bb, sp);
+    b.onclick = () => selectTpl(k); box.append(b); });
+  const info = TPL_INFO[tpl]; $("tplDesc").textContent = info[2]; $("l1lab").textContent = info[3]; $("l2lab").textContent = info[4];
+  $("tposWrap").hidden = tpl !== "classic";
+}
+function selectTpl(k){ tpl = k; renderTpls(); renderHooks(); setHook(hookIdeas()[0]); $("aiOut").replaceChildren(); }
 function setHook(h){ $("l1").value = h[1]; $("l2").value = h[2]; draw(curT()); }
 function renderHooks(){ const box = $("hooks"); box.replaceChildren(); hookIdeas().forEach(h => { const b = document.createElement("button"); b.type = "button"; b.textContent = h[0]; b.title = `${h[1]} / ${h[2]}`; b.onclick = () => setHook(h); box.append(b); }); }
 
@@ -227,12 +278,8 @@ function logo(y, color, alpha, sub){
   cx.restore();
 }
 
-function draw(t){
-  cx.save(); cx.clearRect(0,0,W,H);
-  const name = $("name").value || "Product", price = +$("price").value || 0, mrp = +$("mrp").value || 0;
-  const l1 = $("l1").value, l2 = $("l2").value, top = $("tpos").value === "top";
-  const fx1 = $("x1").value / 100, fx2 = $("x2").value / 100;
-
+function tplClassic(t){
+  const l1 = $("l1").value, l2 = $("l2").value, top = $("tpos").value === "top", fx1 = $("x1").value / 100, fx2 = $("x2").value / 100;
   // scene 1 — hook
   if (t < 2.8){
     cx.globalAlpha = 1 - prog(t, 2.4, .4);
@@ -265,7 +312,12 @@ function draw(t){
       cx.fillStyle = C.cream; cx.textAlign = "center"; cx.fillText(c, x + ws[i]/2, y + 43); cx.restore(); x += ws[i] + gap; });
     cx.globalAlpha = 1;
   }
-  // scene 3 — price card
+  endCard(t, 5.0);
+}
+
+function endCard(t, t0){
+  t = t - t0 + 5.0;
+  const name = $("name").value || "Product", price = +$("price").value || 0, mrp = +$("mrp").value || 0, fx2 = $("x2").value / 100;
   if (t >= 5.0){
     const s = eOut(prog(t, 5.0, .55)), oy = (1 - s) * H;
     cx.save(); cx.translate(0, oy);
@@ -304,8 +356,139 @@ function draw(t){
     txt("Free delivery above ₹899 · 10% off your first order above ₹499", W/2, y + 430, `400 27px ${F.body}`, C.mute, prog(t, 6.9, .4), 0, "center");
     cx.restore();
   }
+}
+
+function ring(img, x, y, r, fx, border="#fff"){
+  if (r <= 0) return;
+  cx.save(); cx.beginPath(); cx.arc(x, y, r + 12, 0, Math.PI*2); cx.fillStyle = border; cx.shadowColor = "rgba(42,29,20,.22)"; cx.shadowBlur = 40; cx.shadowOffsetY = 14; cx.fill(); cx.restore();
+  cx.save(); cx.beginPath(); cx.arc(x, y, r, 0, Math.PI*2); cx.clip();
+  if (img){ const s = Math.max(2*r/img.width, 2*r/img.height), w = img.width*s, h = img.height*s; cx.drawImage(img, x - r + (2*r - w)*fx, y - r + (2*r - h)/2, w, h); }
+  else { cx.fillStyle = "#4A3A2C"; cx.fillRect(x-r, y-r, 2*r, 2*r); }
   cx.restore();
 }
+function panelImg(img, x, y, w, h, scale, fx){
+  cx.save(); cx.beginPath(); cx.rect(x, y, w, h); cx.clip();
+  if (img){ const s = Math.max(w/img.width, h/img.height) * scale, iw = img.width*s, ih = img.height*s; cx.drawImage(img, x + (w - iw)*fx, y + (h - ih)/2, iw, ih); }
+  else { cx.fillStyle = "#4A3A2C"; cx.fillRect(x, y, w, h); }
+  cx.restore();
+}
+const priceStr = n => "₹" + Number(n).toLocaleString("en-IN");
+
+function tplBold(t){
+  const l1 = $("l1").value || "WAIT.|₹399?", l2 = $("l2").value, fx1 = $("x1").value / 100, price = +$("price").value || 0, mrp = +$("mrp").value || 0;
+  if (t < 5.4){
+    cx.save(); cx.globalAlpha = 1 - prog(t, 5.0, .4);
+    cx.fillStyle = C.gold2; cx.fillRect(0,0,W,H);
+    logo(300, C.ink, 1);
+    const words = l1.toUpperCase().split("|").map(w => w.trim()).filter(Boolean);
+    cx.font = `600 200px ${F.body}`; const mw = Math.max(...words.map(w => cx.measureText(w).width), 1);
+    const fs = Math.min(230, 200 * 940 / mw);
+    let y = 420 + fs * .8;
+    words.forEach((w, i) => { const p = prog(t, .2 + i * .38, .32); if (p > 0){ const s = 1.45 - .45 * eOut(p);
+      cx.save(); cx.globalAlpha *= clamp(p * 2.5); cx.translate(70, y); cx.scale(s, s); cx.font = `600 ${fs}px ${F.body}`; cx.fillStyle = C.ink; cx.fillText(w, 0, 0); cx.restore(); }
+      y += fs * .88; });
+    const pa = prog(t, 1.7, .7); if (pa > 0) ring(imgs.a, 820, Math.max(y + 250, 1080), 250 * ePop(pa), fx1, C.cream);
+    const sa = eOut(prog(t, 2.5, .5)); cx.save(); cx.globalAlpha *= sa; cx.font = `400 38px ${F.body}`; cx.fillStyle = C.ink;
+    let yy = Math.max(y + 120, 940) + (1 - sa) * 40; wrap(l2, 440).forEach(line => { cx.fillText(line, 70, yy); yy += 50; });
+    cx.font = `600 70px ${F.body}`; const pp = eOut(prog(t, 3.2, .45)); cx.globalAlpha = cx.globalAlpha / Math.max(sa, .001) * pp;
+    if (price) cx.fillText(priceStr(price), 70, yy + 70);
+    if (mrp > price){ const pw = cx.measureText(priceStr(price)).width; cx.font = `400 40px ${F.body}`; cx.globalAlpha *= .6; cx.fillText(priceStr(mrp), 90 + pw, yy + 70);
+      const mw2 = cx.measureText(priceStr(mrp)).width; cx.fillRect(90 + pw, yy + 56, mw2, 3); }
+    cx.restore(); cx.restore();
+  }
+  endCard(t, 5.0);
+}
+
+function bubble(text, right, y, alpha, color, fg){
+  cx.save(); cx.globalAlpha = alpha; cx.font = `400 40px ${F.body}`;
+  const lines = wrap(text, 640), w = Math.max(...lines.map(l => cx.measureText(l).width)) + 56, h = lines.length * 52 + 40;
+  const x = right ? W - 60 - w : 60; rrect(x, y + (1 - alpha) * 30, w, h, 34); cx.fillStyle = color; cx.fill();
+  cx.fillStyle = fg; lines.forEach((l, i) => cx.fillText(l, x + 28, y + (1 - alpha) * 30 + 58 + i * 52)); cx.restore();
+  return h;
+}
+function tplChat(t){
+  const l1 = $("l1").value || "where are your earrings from?? 😍", l2 = $("l2").value || "Barsa. you're welcome 💛", fx1 = $("x1").value / 100;
+  const name = $("name").value || "Product", price = +$("price").value || 0, mrp = +$("mrp").value || 0;
+  if (t < 5.4){
+    cx.save(); cx.globalAlpha = 1 - prog(t, 5.0, .4);
+    cx.fillStyle = "#FBF8F2"; cx.fillRect(0,0,W,H);
+    txt("Bestie 💛", W/2, 300, `500 32px ${F.body}`, "#8E8E93", 1, 0, "center");
+    let y = 360;
+    if (t > .3 && t < 1.0){ cx.save(); rrect(60, y, 150, 80, 34); cx.fillStyle = "#ECE6DC"; cx.fill();
+      for (let i = 0; i < 3; i++){ cx.beginPath(); cx.arc(102 + i*33, y + 40, 9, 0, Math.PI*2); cx.fillStyle = `rgba(28,28,30,${.25 + .5*(Math.sin(t*10 - i)*.5+.5)})`; cx.fill(); } cx.restore(); }
+    if (t >= 1.0) y += bubble(l1, false, y, eOut(prog(t, 1.0, .3)), "#ECE6DC", "#1C1C1E") + 22;
+    if (t >= 1.9) y += bubble(l2, true, y, eOut(prog(t, 1.9, .3)), "#C9962E", "#FFFFFF") + 22;
+    const ca = eOut(prog(t, 2.7, .55));
+    if (ca > 0){ const cw = 640, ch = 820, x = W - 60 - cw + (1 - ca) * 300, cy = Math.max(y, 640);
+      cx.save(); cx.globalAlpha *= ca; cx.shadowColor = "rgba(0,0,0,.12)"; cx.shadowBlur = 30; cx.shadowOffsetY = 8; rrect(x, cy, cw, ch, 34); cx.fillStyle = "#fff"; cx.fill(); cx.shadowColor = "transparent";
+      cx.save(); rrect(x, cy, cw, ch - 150, [34,34,0,0]); cx.clip(); panelImg(imgs.a, x, cy, cw, ch - 150, 1 + .06*prog(t, 2.7, 2.5), fx1); cx.restore();
+      cx.font = `400 26px ${F.body}`; cx.fillStyle = "#8E8E93"; cx.fillText("barsabykcg.com", x + 28, cy + ch - 100);
+      cx.font = `600 34px ${F.body}`; cx.fillStyle = "#1C1C1E"; const nm = wrap(name, cw - 56)[0]; cx.fillText(nm, x + 28, cy + ch - 56);
+      cx.font = `500 32px ${F.body}`; const ps = price ? priceStr(price) : ""; cx.fillText(ps, x + 28, cy + ch - 16);
+      if (mrp > price){ const pw = cx.measureText(ps).width; cx.fillStyle = "#8E8E93"; cx.font = `400 28px ${F.body}`; cx.fillText(priceStr(mrp), x + 44 + pw, cy + ch - 16); cx.fillRect(x + 44 + pw, cy + ch - 26, cx.measureText(priceStr(mrp)).width, 2); }
+      cx.restore(); }
+    cx.restore();
+  }
+  endCard(t, 5.0);
+}
+
+function tplPriceDrop(t){
+  const l1 = $("l1").value, l2 = $("l2").value, fx2 = $("x2").value / 100, price = +$("price").value || 0, mrp = +$("mrp").value || 0;
+  if (t < 5.4){
+    cx.save(); cx.globalAlpha = 1 - prog(t, 5.0, .4);
+    cover(imgs.b, 1.05 + .1 * prog(t, 0, 5.4), fx2, .5);
+    cx.fillStyle = "rgba(30,20,13,.62)"; cx.fillRect(0,0,W,H);
+    logo(300, C.cream, prog(t, 0, .5));
+    const sa = prog(t, .2, .45); if (sa > 0){ cx.save(); cx.translate(W/2, 470); cx.rotate(-.06); const s = ePop(sa); cx.scale(s, s);
+      cx.fillStyle = "#E7C27A"; cx.fillRect(-250, -62, 500, 110); cx.fillStyle = C.ink; cx.font = `600 64px ${F.body}`; cx.textAlign = "center"; cx.letterSpacing = "6px"; cx.fillText("PRICE DROP", 4, 18); cx.restore(); }
+    if (mrp > price){
+      const oa = eOut(prog(t, .9, .4)); txt(priceStr(mrp), W/2, 760, `400 150px ${F.body}`, "rgba(244,236,225,.85)", oa, (1-oa)*40, "center");
+      cx.font = `400 150px ${F.body}`; const ow = cx.measureText(priceStr(mrp)).width, sp = eOut(prog(t, 1.6, .35));
+      if (sp > 0){ cx.save(); cx.fillStyle = "#E7C27A"; cx.translate(W/2, 712); cx.rotate(-.08); cx.fillRect(-ow/2 - 20, -6, (ow + 40) * sp, 12); cx.restore(); }
+    }
+    const na = prog(t, 2.2, .45);
+    if (na > 0 && price){ const shake = t < 2.9 ? Math.sin(t * 60) * 10 * (1 - prog(t, 2.2, .7)) : 0;
+      cx.save(); cx.translate(W/2 + shake, 1010); const s = ePop(na) * 1; cx.scale(s, s); cx.globalAlpha *= clamp(na * 2);
+      cx.font = `600 210px ${F.body}`; cx.fillStyle = "#E7C27A"; cx.textAlign = "center"; cx.fillText(priceStr(price), 0, 0); cx.restore(); }
+    if (mrp > price){ const off = Math.round(100 - 100 * price / mrp), ba = ePop(prog(t, 2.8, .4));
+      if (ba > 0){ cx.save(); cx.translate(W/2, 1110); cx.scale(ba, ba); rrect(-130, -42, 260, 84, 42); cx.fillStyle = C.cream; cx.fill();
+        cx.fillStyle = C.ink; cx.font = `600 46px ${F.body}`; cx.textAlign = "center"; cx.fillText(`${off}% OFF`, 0, 16); cx.restore(); } }
+    const la = eOut(prog(t, 3.4, .5)), lb = eOut(prog(t, 3.8, .5));
+    txt(l1, W/2, 1270, `500 76px ${F.disp}`, C.cream, la, (1-la)*40, "center", true);
+    txt(l2, W/2, 1355, `italic 500 76px ${F.disp}`, "#E7C27A", lb, (1-lb)*40, "center", true);
+    cx.restore();
+  }
+  endCard(t, 5.0);
+}
+
+function tplShowcase(t){
+  const l1 = $("l1").value, l2 = $("l2").value, fx1 = $("x1").value / 100, fx2 = $("x2").value / 100;
+  if (t < 5.4){
+    cx.save(); cx.globalAlpha = 1 - prog(t, 5.0, .4);
+    cx.fillStyle = C.ink; cx.fillRect(0,0,W,H);
+    logo(290, C.cream, prog(t, 0, .5));
+    const a1 = eOut(prog(t, .2, .5)), a2 = eOut(prog(t, .55, .5));
+    txt(l1, W/2, 420, `500 96px ${F.disp}`, C.cream, a1, (1-a1)*40, "center");
+    txt(l2, W/2, 515, `italic 500 96px ${F.disp}`, C.gold, a2, (1-a2)*40, "center");
+    const gap = 18, pw = (W - 80 - 2*gap) / 3, ph = 760, py = 590;
+    const panels = [[imgs.a, fx1, 1], [imgs.b, fx2, 1], [imgs.a, fx1, 1.7]];
+    panels.forEach(([img, fx, sc], i) => { const p = eOut(prog(t, .9 + i*.45, .6)); if (p <= 0) return;
+      cx.save(); cx.globalAlpha *= p; panelImg(img, 40 + i*(pw + gap), py + (1-p)*160, pw, ph, sc * (1 + .06*prog(t, .9 + i*.45, 4)), fx); cx.restore(); });
+    const na = eOut(prog(t, 2.8, .5)), name = $("name").value || "", price = +$("price").value || 0;
+    txt(name.toUpperCase() + (price ? "  ·  " + priceStr(price) : ""), W/2, 1415, `500 34px ${F.body}`, C.cream, na, (1-na)*20, "center");
+    cx.restore();
+  }
+  endCard(t, 5.0);
+}
+
+const TEMPLATES = {classic: tplClassic, bold: tplBold, chat: tplChat, pricedrop: tplPriceDrop, showcase: tplShowcase};
+let tpl = "classic";
+function draw(t){
+  cx.save(); cx.clearRect(0,0,W,H);
+  (TEMPLATES[tpl] || tplClassic)(t);
+  cx.restore();
+}
+
 
 // ---------- preview controls ----------
 const curT = () => $("scrub").value / 1000;
@@ -343,7 +526,7 @@ $("make").addEventListener("click", async () => {
   rec.stop(); await done;
   const ext = mime.startsWith("video/mp4") ? "mp4" : "webm";
   const blob = new Blob(chunks, {type: mime.split(";")[0]});
-  const fname = `barsa-${($("name").value || "reel").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-reel.${ext}`;
+  const fname = `barsa-${($("name").value || "reel").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${tpl}-reel.${ext}`;
   $("make").disabled = false; $("bar").style.width = "0";
   if (!downloads){ $("status").textContent = "Saving isn't available in this view. Open the artifact on claude.ai in a browser."; return; }
   $("status").textContent = `Reel ready (${(blob.size/1e6).toFixed(1)} MB ${ext.toUpperCase()}). Confirm the save…`;
@@ -352,6 +535,7 @@ $("make").addEventListener("click", async () => {
 });
 
 // ---------- boot ----------
+renderTpls();
 renderHooks();
 (async () => {
   try { await Promise.all([`500 108px ${F.disp}`, `italic 500 108px ${F.disp}`, `600 62px ${F.disp}`, `400 30px ${F.body}`, `500 40px ${F.body}`, `600 96px ${F.body}`].map(f => document.fonts.load(f))); } catch {}
@@ -372,7 +556,10 @@ renderHooks();
       try {
         const p = CATALOG.find(x => x.h === pick.value);
         const prompt = `You write Instagram Reel hooks for Barsa by KCG, an Indian brand of anti-tarnish brass jewellery. Product: ${$("name").value}. Price ₹${$("price").value} (was ₹${$("mrp").value || "n/a"}). Details: ${$("detail").value}. ${p ? "Tags: " + p.tags.join(", ") + "." : ""}
-Write 3 different two-line hooks using proven patterns (bold statement, price anchor, pattern interrupt, occasion, self-gifting). Line 1 is a short plain statement (max 26 characters); line 2 is the italic payoff (max 30 characters). No made-up reviews, no claims about cash on delivery, no hashtags. Return JSON: [{"pattern":"...","l1":"...","l2":"..."}]`;
+${{
+  bold: "Write 3 different hooks for a big-type pattern-interrupt reel. l1 is 2-3 very short uppercase words separated by | (each part max 9 characters, e.g. WAIT.|₹399?); l2 is one supporting sentence (max 60 characters).",
+  chat: "Write 3 different hooks for a chat-screenshot reel between two friends. l1 is the friend's casual lowercase message (max 45 characters, one emoji ok); l2 is the reply that names Barsa or the price (max 45 characters).",
+}[tpl] || "Write 3 different two-line hooks using proven patterns (bold statement, price anchor, pattern interrupt, occasion, self-gifting). Line 1 is a short plain statement (max 26 characters); line 2 is the italic payoff (max 30 characters)."} No made-up reviews, no claims about cash on delivery, no hashtags. Return JSON: [{"pattern":"...","l1":"...","l2":"..."}]`;
         const out = await sample.json(prompt);
         const box = $("aiOut"); box.replaceChildren();
         (Array.isArray(out) ? out : []).slice(0, 3).forEach(h => { if (!h || !h.l1) return; const b = document.createElement("button"); b.type = "button";
