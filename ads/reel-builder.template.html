@@ -61,7 +61,7 @@ canvas{width:100%;max-width:340px;aspect-ratio:9/16;height:auto;border-radius:14
 <div class="wrap">
   <header>
     <h1>Barsa <span>Reel Builder</span></h1>
-    <div class="sub">8-second 9:16 Reels · hook → detail → price card</div>
+    <div class="sub">8-second 9:16 Reels · 20 templates · hook → story → price card</div>
   </header>
 
   <div class="studio">
@@ -239,6 +239,21 @@ const TPL_INFO = {
   chat:      ["Chat", "UGC-style", "A friend's message, your reply, then the product card slides in.", "Friend's message", "Your reply"],
   pricedrop: ["Price Drop", "Offer / discount", "PRICE DROP stamp, old price struck out, new price slams in.", "Line 1", "Line 2 (gold italic)"],
   showcase:  ["Showcase", "Styling / 3 panels", "Your hook on top while three photo panels slide up one by one.", "Line 1", "Line 2 (gold italic)"],
+  unbox:     ["Unboxing", "Reveal", "A gift box opens to reveal the piece – the unboxing format jewellery buyers trust.", "Line 1", "Line 2 (gold italic)"],
+  grwm:      ["GRWM", "Get ready with me", "Outfit ✓ Hair ✓ Makeup ✓ – then the finishing touch is your piece.", "Line 1", "Line 2 (gold italic)"],
+  threeways: ["3 Ways", "Styling", "Big 1-2-3 counter: Day out, Desk, Date night – three crops of your photos.", "(not shown)", "(not shown)"],
+  beforeafter: ["Before / After", "Demonstration", "A wipe from a dull ‘without’ to the full-colour look ‘with Barsa’.", "Line 1", "Line 2 (gold italic)"],
+  guess:     ["Guess the Price", "Engagement", "Price options pop in, then the real price is revealed with a ✓.", "(not shown)", "(not shown)"],
+  collection: ["Collection", "Pinterest-style", "One hero photo with three product tiles below – Pinterest's collection-ad layout.", "Line 1", "Line 2 (gold italic)"],
+  magazine:  ["Magazine Cover", "Editorial", "A fashion-cover masthead, cover lines and an ‘ONLY ₹’ price sticker.", "Cover line", "Cover line 2 (gold italic)"],
+  polaroid:  ["Polaroids", "Lo-fi / UGC", "Three polaroids drop onto the table with handwritten captions.", "Caption 1", "Caption 2"],
+  spotlight: ["Spotlight", "Luxe / sparkle", "A spotlight sweeps the dark to reveal the piece, with twinkling sparkles.", "Line 1", "Line 2 (gold italic)"],
+  split:     ["Split Screen", "Pattern interrupt", "Two photos slide in from top and bottom, hook in the middle band.", "Line 1", "Line 2 (gold italic)"],
+  macro:     ["Macro Zoom", "Craft detail", "Starts zoomed into the texture, pulls back, with callouts from the detail line.", "Line 1", "Line 2 (gold italic)"],
+  gift:      ["Gift Guide", "Occasion", "Festive maroon gift-guide card, arch photo and a swinging price tag.", "Line 1", "Line 2 (gold italic)"],
+  faq:       ["You Asked", "Reassurance", "Q&A bubbles: tarnish, delivery speed and first-order offer – all real facts.", "(not shown)", "(not shown)"],
+  stack:     ["Build the Stack", "Stacking trend", "Three photo cards stack up +1 +2 +3 – the ‘arm party’ format.", "Title", "Pay-off line (gold italic)"],
+  beat:      ["Beat Cuts", "Trending-audio sync", "One word per beat with hard photo cuts and flashes – add trending audio in Meta.", "Words (part 1)", "Words (part 2)"],
 };
 function renderTpls(){
   const box = $("tpls"); box.replaceChildren();
@@ -481,7 +496,216 @@ function tplShowcase(t){
   endCard(t, 5.0);
 }
 
-const TEMPLATES = {classic: tplClassic, bold: tplBold, chat: tplChat, pricedrop: tplPriceDrop, showcase: tplShowcase};
+// ---------- 15 more templates (research-led: unboxing, GRWM, styling, stacking, Pinterest collection, beat cuts…) ----------
+const sceneA = t => 1 - prog(t, 5.0, .4);
+function fill(c){ cx.fillStyle = c; cx.fillRect(0, 0, W, H); }
+function vals(){ return {l1: $("l1").value, l2: $("l2").value, fx1: $("x1").value/100, fx2: $("x2").value/100,
+  name: $("name").value || "Product", price: +$("price").value || 0, mrp: +$("mrp").value || 0, detail: $("detail").value || ""}; }
+function lines(text, x, y, font, color, alpha, maxW, lh, align="left", shadow=false){ cx.font = font; let yy = y; wrap(text, maxW).forEach(s => { txt(s, x, yy, font, color, alpha, 0, align, shadow); yy += lh; }); return yy; }
+function hook(v, t, y, a0, color1=C.cream, color2=C.gold, align="left", size=88){
+  const x = align === "center" ? W/2 : 70, a = eOut(prog(t, a0, .5)), b = eOut(prog(t, a0 + .4, .5));
+  txt(v.l1, x, y, `500 ${size}px ${F.disp}`, color1, a, (1-a)*30, align, true);
+  txt(v.l2, x, y + size*1.02, `italic 500 ${size}px ${F.disp}`, color2, b, (1-b)*30, align, true);
+}
+
+function tplUnbox(t){ const v = vals();
+  if (t < 5.4){ cx.save(); cx.globalAlpha = sceneA(t); fill("#EFE6DA");
+    txt("unboxing my new favourite 🤍", W/2, 320, `500 46px ${F.body}`, C.ink, prog(t, .1, .4), 0, "center");
+    const bx = 170, by = 420, bw = 740, bh = 720, open = eOut(prog(t, 1.0, 1.0)), pr = eOut(prog(t, 1.2, 1.2));
+    cx.save(); rrect(bx, by, bw, bh, 18); cx.fillStyle = "#D9CBB8"; cx.fill(); cx.restore();
+    if (pr > 0){ cx.save(); cx.globalAlpha *= pr; panelImg(imgs.a, bx + 24, by + 24, bw - 48, bh - 48, 1.15 - .15*pr, v.fx1); cx.restore(); }
+    cx.fillStyle = C.ink; cx.fillRect(bx - open*bw*.62, by, bw/2, bh); cx.fillRect(bx + bw/2 + open*bw*.62, by, bw/2, bh);
+    cx.fillStyle = C.gold; cx.fillRect(bx - open*bw*.62 + bw/2 - 14, by, 14, bh); cx.fillRect(bx + bw/2 + open*bw*.62, by, 14, bh);
+    if (open < .5) logo(by + bh/2 + 12, C.cream, 1 - open*2);
+    hook(v, t, 1260, 2.5, C.ink, C.gold2, "center", 80);
+    cx.restore(); }
+  endCard(t, 5.0); }
+
+function tplGRWM(t){ const v = vals();
+  if (t < 5.4){ cx.save(); cx.globalAlpha = sceneA(t);
+    cover(imgs.a, 1.05 + .08*prog(t, 0, 5.4), v.fx1, .4);
+    grad([[0,"rgba(42,29,20,.8)"],[.42,"rgba(42,29,20,.25)"],[.6,"rgba(42,29,20,0)"],[1,"rgba(42,29,20,.7)"]]);
+    txt("GRWM ✨", 70, 330, `600 66px ${F.body}`, C.cream, prog(t, .1, .4), 0, "left", true);
+    ["Outfit", "Hair", "Makeup", "The finishing touch: " + v.name].forEach((s, i) => { const a = eOut(prog(t, .6 + i*.55, .4)); if (a <= 0) return; const y = 450 + i*95;
+      cx.save(); cx.globalAlpha *= a; rrect(70, y - 52, 68, 68, 14); cx.fillStyle = i < 3 ? "rgba(244,236,225,.92)" : C.gold; cx.fill();
+      cx.fillStyle = C.ink; cx.font = `600 42px ${F.body}`; cx.textAlign = "center"; cx.fillText("✓", 104, y - 2); cx.restore();
+      lines(s, 165, y, `${i === 3 ? 600 : 400} 42px ${F.body}`, C.cream, a, 840, 50, "left", true); });
+    hook(v, t, 1230, 3.3);
+    cx.restore(); }
+  endCard(t, 5.0); }
+
+function tplThreeWays(t){ const v = vals();
+  if (t < 5.4){ cx.save(); cx.globalAlpha = sceneA(t);
+    const k = t < 1.65 ? 0 : t < 3.3 ? 1 : 2, local = t - [0, 1.65, 3.3][k];
+    const src = [[imgs.a, v.fx1, 1.05], [imgs.b, v.fx2, 1.1], [imgs.a, v.fx1, 1.6]][k];
+    cover(src[0], src[2] + .06*clamp(local/1.65), src[1], .4);
+    grad([[0,"rgba(42,29,20,.7)"],[.28,"rgba(42,29,20,0)"],[.62,"rgba(42,29,20,0)"],[1,"rgba(42,29,20,.85)"]]);
+    txt("3 ways to wear it", W/2, 320, `500 48px ${F.body}`, C.cream, 1, 0, "center", true);
+    const p = ePop(prog(local, 0, .4));
+    cx.save(); cx.translate(70, 1260); cx.scale(p, p); txt(String(k + 1), 0, 0, `600 230px ${F.body}`, C.gold, 1, 0, "left", true); cx.restore();
+    txt(["Day out", "Desk", "Date night"][k], 240, 1200, `italic 500 96px ${F.disp}`, C.cream, eOut(prog(local, .15, .4)), 0, "left", true);
+    txt(v.name.toUpperCase() + "  ·  " + priceStr(v.price), 240, 1265, `500 30px ${F.body}`, C.cream, .9, 0, "left", true);
+    cx.restore(); }
+  endCard(t, 5.0); }
+
+function tplBeforeAfter(t){ const v = vals();
+  if (t < 5.4){ cx.save(); cx.globalAlpha = sceneA(t);
+    cover(imgs.a, 1.08, v.fx1, .4);
+    const wipe = eOut(prog(t, 1.3, 1.6)), split = W*(1 - wipe);
+    if (split > 1){ cx.save(); cx.beginPath(); cx.rect(0, 0, split, H); cx.clip(); cx.filter = "grayscale(1) brightness(.7)"; cover(imgs.a, 1.08, v.fx1, .4); cx.filter = "none";
+      cx.fillStyle = "rgba(30,24,20,.35)"; cx.fillRect(0, 0, split, H); cx.restore(); cx.fillStyle = C.cream; cx.fillRect(split - 4, 0, 8, H); }
+    grad([[0,"rgba(42,29,20,.5)"],[.25,"rgba(42,29,20,0)"],[.62,"rgba(42,29,20,0)"],[1,"rgba(42,29,20,.85)"]]);
+    txt("WITHOUT", 70, 330, `600 42px ${F.body}`, C.cream, 1 - wipe, 0, "left", true);
+    txt("WITH BARSA", W - 70, 330, `600 42px ${F.body}`, C.gold, wipe, 0, "right", true);
+    hook(v, t, 1230, 3.1);
+    cx.restore(); }
+  endCard(t, 5.0); }
+
+function tplGuess(t){ const v = vals();
+  if (t < 5.4){ cx.save(); cx.globalAlpha = sceneA(t); fill(C.ink);
+    txt("Guess the price 👀", W/2, 320, `600 68px ${F.body}`, C.cream, prog(t, .1, .4), 0, "center");
+    const r = ePop(prog(t, .3, .6)); if (r > 0) ring(imgs.b, W/2, 690, 290*r, v.fx2, C.gold);
+    const opts = ["₹1,999?", "₹999?", priceStr(v.price)], reveal = eOut(prog(t, 2.8, .5));
+    opts.forEach((o, i) => { const a = eOut(prog(t, 1.2 + i*.4, .35)); if (a <= 0) return; const y = 1080 + i*105, right = i === 2;
+      const fade = right ? 1 : 1 - .75*reveal, s = right ? 1 + .12*ePop(reveal)*(reveal > 0) : 1;
+      cx.save(); cx.globalAlpha *= a*fade; cx.translate(W/2, y); cx.scale(s, s); rrect(-230, -48, 460, 86, 43);
+      cx.fillStyle = right && reveal > 0 ? C.gold : "rgba(244,236,225,.12)"; cx.fill(); cx.strokeStyle = "rgba(244,236,225,.6)"; cx.lineWidth = 2; cx.stroke();
+      cx.fillStyle = right && reveal > 0 ? C.ink : C.cream; cx.font = `600 46px ${F.body}`; cx.textAlign = "center"; cx.fillText(right && reveal > .5 ? o + " ✓" : (right ? "₹???" : o), 0, 14); cx.restore(); });
+    txt(v.name, W/2, 1395, `500 34px ${F.body}`, C.cream, prog(t, 3.4, .4), 0, "center");
+    cx.restore(); }
+  endCard(t, 5.0); }
+
+function tplCollection(t){ const v = vals();
+  if (t < 5.4){ cx.save(); cx.globalAlpha = sceneA(t); fill("#F7F2EA"); logo(290, C.ink, prog(t, 0, .4));
+    const ha = eOut(prog(t, .1, .6)); cx.save(); cx.globalAlpha *= ha; rrect(60, 330, 960, 790, 28); cx.clip(); panelImg(imgs.a, 60, 330, 960, 790, 1.05 + .08*prog(t, 0, 5), v.fx1);
+    const g = cx.createLinearGradient(0, 760, 0, 1120); g.addColorStop(0, "rgba(42,29,20,0)"); g.addColorStop(1, "rgba(42,29,20,.85)"); cx.fillStyle = g; cx.fillRect(60, 760, 960, 360); cx.restore();
+    const a = eOut(prog(t, .8, .5)), b = eOut(prog(t, 1.2, .5));
+    txt(v.l1, 100, 1000, `500 76px ${F.disp}`, C.cream, a, (1-a)*20); txt(v.l2, 100, 1080, `italic 500 76px ${F.disp}`, C.gold, b, (1-b)*20);
+    [[imgs.b, v.fx2, 1], [imgs.a, v.fx1, 1.8], [imgs.b, v.fx2, 1.7]].forEach(([im, fx, sc], i) => { const p = eOut(prog(t, 1.6 + i*.3, .5)); if (p <= 0) return;
+      const x = 60 + i*325, y = 1140 + (1-p)*60; cx.save(); cx.globalAlpha *= p; rrect(x, y, 310, 230, 22); cx.clip(); panelImg(im, x, y, 310, 230, sc, fx); cx.restore(); });
+    cx.restore(); }
+  endCard(t, 5.0); }
+
+function tplMagazine(t){ const v = vals();
+  if (t < 5.4){ cx.save(); cx.globalAlpha = sceneA(t);
+    cover(imgs.a, 1.04 + .1*prog(t, 0, 5.4), v.fx1, .35);
+    grad([[0,"rgba(42,29,20,.35)"],[.3,"rgba(42,29,20,0)"],[.6,"rgba(42,29,20,0)"],[1,"rgba(42,29,20,.8)"]]);
+    const ma = eOut(prog(t, .1, .6)); cx.save(); cx.globalAlpha *= ma; cx.font = `600 210px ${F.disp}`; cx.fillStyle = C.cream; cx.textAlign = "center"; cx.letterSpacing = "18px";
+    cx.shadowColor = "rgba(0,0,0,.35)"; cx.shadowBlur = 24; cx.fillText("BARSA", W/2 + 9, 470); cx.restore();
+    txt("THE WINTER ISSUE  ·  NO. 01", W/2, 530, `500 26px ${F.body}`, C.cream, ma, 0, "center", true);
+    hook(v, t, 1150, 1.2, C.cream, C.gold, "left", 84);
+    txt(v.detail, 70, 1335, `400 30px ${F.body}`, C.cream, prog(t, 2.2, .4), 0, "left", true);
+    const s = ePop(prog(t, 2.6, .5)); if (s > 0){ cx.save(); cx.translate(860, 820); cx.scale(s, s); cx.beginPath(); cx.arc(0, 0, 130, 0, Math.PI*2); cx.fillStyle = C.gold; cx.fill();
+      cx.fillStyle = C.ink; cx.textAlign = "center"; cx.font = `500 26px ${F.body}`; cx.fillText("ONLY", 0, -28); cx.font = `600 60px ${F.body}`; cx.fillText(priceStr(v.price), 0, 34); cx.restore(); }
+    cx.restore(); }
+  endCard(t, 5.0); }
+
+function tplPolaroid(t){ const v = vals();
+  if (t < 5.4){ cx.save(); cx.globalAlpha = sceneA(t); fill("#EDE3D6");
+    [[imgs.a, v.fx1, -.08, 380, 560, v.l1], [imgs.b, v.fx2, .07, 690, 820, v.l2], [imgs.a, v.fx1, -.03, 470, 1090, v.name + " · " + priceStr(v.price)]].forEach(([im, fx, rot, x, y, cap], i) => {
+      const p = eOut(prog(t, .3 + i*.75, .6)); if (p <= 0) return;
+      cx.save(); cx.globalAlpha *= clamp(p*2); cx.translate(x, y - (1-p)*700); cx.rotate(rot*(2 - p));
+      cx.shadowColor = "rgba(42,29,20,.25)"; cx.shadowBlur = 30; cx.shadowOffsetY = 12; cx.fillStyle = "#fff"; cx.fillRect(-260, -300, 520, 620); cx.shadowColor = "transparent";
+      panelImg(im, -235, -275, 470, 470, 1.1, fx);
+      cx.font = `italic 500 40px ${F.disp}`; cx.fillStyle = C.ink; cx.textAlign = "center"; cx.fillText(wrap(cap, 460)[0] || "", 0, 270); cx.restore(); });
+    cx.restore(); }
+  endCard(t, 5.0); }
+
+function tplSpotlight(t){ const v = vals();
+  if (t < 5.4){ cx.save(); cx.globalAlpha = sceneA(t); fill("#0E0A07");
+    const sx = W/2 + Math.sin(t*1.4)*260*(1 - prog(t, 2.0, 1)), sy = 760, r = 170 + 560*eOut(prog(t, 1.6, 1.3));
+    cx.save(); cx.beginPath(); cx.arc(sx, sy, r, 0, Math.PI*2); cx.clip(); cover(imgs.b, 1.1, v.fx2, .5); cx.restore();
+    const g = cx.createRadialGradient(sx, sy, r*.6, sx, sy, r); g.addColorStop(0, "rgba(14,10,7,0)"); g.addColorStop(1, "rgba(14,10,7,.9)"); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 26; i++){ const x = (i*397 + 80) % W, y = (i*613) % 1150 + 260, a = Math.max(0, Math.sin(t*5 + i*1.7)), s = 8 + (i % 4)*5;
+      cx.save(); cx.globalAlpha *= a*.9; cx.translate(x, y); cx.fillStyle = "#F1D08A"; cx.beginPath(); cx.moveTo(0, -s); cx.lineTo(s*.25, 0); cx.lineTo(0, s); cx.lineTo(-s*.25, 0); cx.closePath(); cx.fill();
+      cx.beginPath(); cx.moveTo(-s, 0); cx.lineTo(0, s*.25); cx.lineTo(s, 0); cx.lineTo(0, -s*.25); cx.closePath(); cx.fill(); cx.restore(); }
+    txt("ALL EYES ON IT", W/2, 330, `600 40px ${F.body}`, "#F1D08A", prog(t, .1, .5), 0, "center");
+    hook(v, t, 1250, 2.6, C.cream, "#F1D08A", "center", 84);
+    cx.restore(); }
+  endCard(t, 5.0); }
+
+function tplSplit(t){ const v = vals();
+  if (t < 5.4){ cx.save(); cx.globalAlpha = sceneA(t); fill(C.cream);
+    const a = eOut(prog(t, 0, .7)), b = eOut(prog(t, .35, .7));
+    panelImg(imgs.a, 0, -780*(1 - a), W, 780, 1.05 + .06*prog(t, 0, 5), v.fx1);
+    panelImg(imgs.b, 0, 1140 + (1 - b)*800, W, 780, 1.1 + .05*prog(t, 0, 5), v.fx2);
+    hook(v, t, 930, .9, C.ink, C.gold2, "center", 86);
+    txt(v.name.toUpperCase() + "  ·  " + priceStr(v.price), W/2, 1105, `500 28px ${F.body}`, C.mute, prog(t, 1.8, .4), 0, "center");
+    cx.restore(); }
+  endCard(t, 5.0); }
+
+function tplMacro(t){ const v = vals();
+  if (t < 5.4){ cx.save(); cx.globalAlpha = sceneA(t);
+    const z = t < 2.5 ? 2.6 - 1.55*eOut(prog(t, 0, 2.5)) : 1.05 + .05*prog(t, 2.5, 2.5);
+    cover(imgs.b, z, v.fx2, .5);
+    grad([[0,"rgba(42,29,20,.6)"],[.25,"rgba(42,29,20,0)"],[.62,"rgba(42,29,20,0)"],[1,"rgba(42,29,20,.85)"]]);
+    txt("ZOOM IN 🔍", W/2, 330, `600 44px ${F.body}`, C.cream, 1 - prog(t, 2.2, .3), 0, "center", true);
+    const parts = (v.detail || "premium brass · gold-tone finish").split("·").map(s => s.trim()).filter(Boolean);
+    [[540, 760, 800, 520], [540, 760, 250, 1000]].forEach(([x0, y0, x1, y1], i) => { const p = eOut(prog(t, 2.6 + i*.4, .5)); if (p <= 0 || !parts[i]) return;
+      cx.save(); cx.globalAlpha *= p; cx.strokeStyle = C.cream; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x0 + (x1 - x0)*p, y0 + (y1 - y0)*p); cx.stroke();
+      cx.beginPath(); cx.arc(x0, y0, 10, 0, Math.PI*2); cx.fillStyle = C.gold; cx.fill(); cx.restore();
+      cx.font = `500 34px ${F.body}`; const w = cx.measureText(parts[i]).width + 40, bx = i ? Math.max(40, x1 - w/2) : Math.min(W - 40 - w, x1 - w/2);
+      cx.save(); cx.globalAlpha *= p; rrect(bx, y1 - 66, w, 62, 31); cx.fillStyle = "rgba(42,29,20,.85)"; cx.fill(); cx.restore();
+      txt(parts[i], bx + w/2, y1 - 24, `500 34px ${F.body}`, C.cream, p, 0, "center"); });
+    hook(v, t, 1250, 3.5);
+    cx.restore(); }
+  endCard(t, 5.0); }
+
+function tplGift(t){ const v = vals();
+  if (t < 5.4){ cx.save(); cx.globalAlpha = sceneA(t); fill("#4E1717");
+    txt("THE GIFT GUIDE 🎁", W/2, 310, `600 50px ${F.body}`, "#F1D08A", prog(t, .1, .4), 0, "center");
+    txt("for the one who has everything", W/2, 375, `italic 500 48px ${F.disp}`, C.cream, prog(t, .3, .4), 0, "center");
+    const p = eOut(prog(t, .5, .7)); if (p > 0){ cx.save(); cx.globalAlpha *= p; const x = 200, y = 430 + (1-p)*80, w = 680, h = 740;
+      cx.beginPath(); cx.moveTo(x, y + h); cx.lineTo(x, y + w/2); cx.arc(x + w/2, y + w/2, w/2, Math.PI, 0); cx.lineTo(x + w, y + h); cx.closePath(); cx.save(); cx.clip(); panelImg(imgs.a, x, y, w, h, 1.05, v.fx1); cx.restore();
+      cx.strokeStyle = "#F1D08A"; cx.lineWidth = 6; cx.stroke(); cx.restore(); }
+    const tp = ePop(prog(t, 1.6, .5)); if (tp > 0){ cx.save(); cx.translate(840, 1060); cx.rotate(Math.sin(t*3)*.12); cx.scale(tp, tp);
+      cx.strokeStyle = "#F1D08A"; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(0, -120); cx.lineTo(0, -60); cx.stroke();
+      rrect(-110, -60, 220, 130, 16); cx.fillStyle = C.cream; cx.fill(); cx.fillStyle = C.ink; cx.font = `600 52px ${F.body}`; cx.textAlign = "center"; cx.fillText(priceStr(v.price), 0, 26); cx.restore(); }
+    hook(v, t, 1270, 2.4, C.cream, "#F1D08A", "center", 76);
+    cx.restore(); }
+  endCard(t, 5.0); }
+
+function tplFAQ(t){ const v = vals();
+  if (t < 5.4){ cx.save(); cx.globalAlpha = sceneA(t);
+    cover(imgs.a, 1.05 + .05*prog(t, 0, 5), v.fx1, .4); cx.fillStyle = "rgba(30,20,13,.62)"; cx.fillRect(0, 0, W, H);
+    txt("You asked 💬", 70, 320, `600 62px ${F.body}`, C.cream, prog(t, .1, .4));
+    const qa = [["Will it tarnish?", "Anti-tarnish plating on premium brass."], ["How fast is delivery?", "Metro cities in 2–4 days."], ["Any offers?", "10% off your first order above ₹499."]];
+    qa.forEach(([q, a], i) => { const y = 420 + i*300, pq = eOut(prog(t, .4 + i*1.2, .4)), pa = eOut(prog(t, .9 + i*1.2, .4));
+      if (pq > 0){ cx.save(); cx.globalAlpha *= pq; cx.font = `500 40px ${F.body}`; const w = cx.measureText(q).width + 56; rrect(70, y + (1-pq)*20, w, 84, 42); cx.fillStyle = C.cream; cx.fill(); cx.fillStyle = C.ink; cx.fillText(q, 98, y + 56 + (1-pq)*20); cx.restore(); }
+      if (pa > 0){ cx.save(); cx.globalAlpha *= pa; cx.font = `500 40px ${F.body}`; const ls = wrap(a, 760), w = Math.max(...ls.map(l => cx.measureText(l).width)) + 56, h = ls.length*50 + 34, x = W - 70 - w;
+        rrect(x, y + 104 + (1-pa)*20, w, h, 36); cx.fillStyle = C.gold; cx.fill(); cx.fillStyle = C.ink; ls.forEach((l, j) => cx.fillText(l, x + 28, y + 160 + j*50 + (1-pa)*20)); cx.restore(); } });
+    txt(v.name + "  ·  " + priceStr(v.price), W/2, 1360, `500 34px ${F.body}`, C.cream, prog(t, 4.0, .4), 0, "center", true);
+    cx.restore(); }
+  endCard(t, 5.0); }
+
+function tplStack(t){ const v = vals();
+  if (t < 5.4){ cx.save(); cx.globalAlpha = sceneA(t); fill(C.cream);
+    txt(v.l1 || "Build your stack", W/2, 330, `500 80px ${F.disp}`, C.ink, prog(t, .1, .4), 0, "center");
+    [[imgs.a, v.fx1, 1.05], [imgs.b, v.fx2, 1.1], [imgs.a, v.fx1, 1.7]].forEach(([im, fx, sc], i) => { const p = eOut(prog(t, .5 + i*.7, .5)); if (p <= 0) return;
+      const y = 400 + i*320 + (1-p)*120, x = 130 + (i % 2)*40;
+      cx.save(); cx.globalAlpha *= p; cx.shadowColor = "rgba(42,29,20,.2)"; cx.shadowBlur = 30; cx.shadowOffsetY = 10; rrect(x, y, 780, 300, 24); cx.fillStyle = "#fff"; cx.fill(); cx.shadowColor = "transparent";
+      cx.save(); rrect(x, y, 780, 300, 24); cx.clip(); panelImg(im, x, y, 780, 300, sc, fx); cx.restore();
+      cx.beginPath(); cx.arc(x, y + 150, 46, 0, Math.PI*2); cx.fillStyle = C.gold; cx.fill(); cx.fillStyle = C.ink; cx.font = `600 40px ${F.body}`; cx.textAlign = "center"; cx.fillText("+" + (i + 1), x, y + 164); cx.restore(); });
+    txt(v.l2 || "One look.", W/2, 1400, `italic 500 72px ${F.disp}`, C.gold2, eOut(prog(t, 2.9, .5)), 0, "center");
+    cx.restore(); }
+  endCard(t, 5.0); }
+
+function tplBeat(t){ const v = vals();
+  if (t < 5.4){ cx.save(); cx.globalAlpha = sceneA(t);
+    const words = (v.l1 + " " + v.l2).split(/\s+/).filter(Boolean), beat = Math.min(.5, 4.2/Math.max(words.length, 1)), i = Math.min(Math.floor(t/beat), words.length - 1), lt = t - i*beat;
+    const onWords = t < words.length*beat;
+    cover(i % 2 ? imgs.b : imgs.a, 1.18 - .1*clamp(lt/beat), i % 2 ? v.fx2 : v.fx1, .45);
+    cx.fillStyle = "rgba(20,12,6,.35)"; cx.fillRect(0, 0, W, H);
+    cx.fillStyle = `rgba(255,248,236,${.35*(1 - clamp(lt/.15))})`; cx.fillRect(0, 0, W, H);
+    if (onWords && words.length){ const w = words[i].toUpperCase(); cx.font = `600 200px ${F.body}`; const fs = Math.min(230, 200*940/Math.max(cx.measureText(w).width, 1));
+      const s = 1.25 - .25*eOut(clamp(lt/.18)); cx.save(); cx.translate(W/2, 900); cx.scale(s, s); txt(w, 0, 0, `600 ${fs}px ${F.body}`, C.cream, 1, 0, "center", true); cx.restore(); }
+    else { const a = eOut(prog(t, words.length*beat, .4)); txt(v.name, W/2, 860, `600 70px ${F.disp}`, C.cream, a, 0, "center", true); txt(priceStr(v.price), W/2, 980, `600 110px ${F.body}`, C.gold, a, 0, "center", true); }
+    cx.restore(); }
+  endCard(t, 5.0); }
+
+const TEMPLATES = {classic: tplClassic, bold: tplBold, chat: tplChat, pricedrop: tplPriceDrop, showcase: tplShowcase,
+  unbox: tplUnbox, grwm: tplGRWM, threeways: tplThreeWays, beforeafter: tplBeforeAfter, guess: tplGuess, collection: tplCollection, magazine: tplMagazine,
+  polaroid: tplPolaroid, spotlight: tplSpotlight, split: tplSplit, macro: tplMacro, gift: tplGift, faq: tplFAQ, stack: tplStack, beat: tplBeat};
 let tpl = "classic";
 function draw(t){
   cx.save(); cx.clearRect(0,0,W,H);
