@@ -1,0 +1,64 @@
+# ============================================================
+#  Barsa by KCG - Winning Ads Automation : settings
+#  Secrets (tokens/keys) go in environment variables, NOT here.
+#    META_ACCESS_TOKEN   - Meta system-user token (ads_read, ads_management)
+#    ANTHROPIC_API_KEY   - Claude API key (for the creative engine)
+# ============================================================
+
+brand:
+  name: "Barsa by KCG"
+  website: "https://barsabykcg.com"
+  # Fill these in - Claude uses them when writing new ads.
+  what_we_sell: "Premium-looking anti-tarnish brass jewellery: earrings (bestsellers), ear cuffs (no pierce), cuffs/bracelets, necklaces & chains, jewellery sets, rings, belts. Prices ₹99-₹1,999, most ₹249-₹499."
+  target_customer: "Women 20-45 across India who want everyday luxury - work, coffee, celebrations, weddings - without paying fine-jewellery prices."
+  usps:
+    - "10% off first order above ₹499"
+    - "Free delivery on orders above ₹899"
+    - "Free gift on orders above ₹2,499"
+    - "Anti-tarnish plated brass"
+    - "Metro delivery in 2-4 days; ships across India"
+    - "NOTE: No COD, no returns (exchange only for damage/wrong item) - never claim otherwise"
+  tone: "warm, premium, Indian-rooted, not salesy"
+  language: "English with light Hinglish where natural"
+
+meta:
+  ad_account_id: "act_XXXXXXXXXXXXXXX"   # Ads Manager > account dropdown
+  api_version: "v24.0"
+  lookback_days: 7          # performance window for scoring
+  currency: "INR"
+
+# ---------------- Winner / loser rules ----------------
+rules:
+  target_roas: 2.5          # break-even ROAS for your margins
+  target_cpa: 600           # max acceptable cost per purchase (INR)
+  min_spend_to_judge: 1500  # don't judge an ad before it spends this much
+  min_impressions: 3000
+
+  winner:
+    min_roas: 3.0           # ROAS >= this AND
+    min_purchases: 3        # at least this many purchases
+  loser:
+    max_roas: 1.0           # ROAS below this after min spend -> kill
+    zero_purchase_spend_multiple: 1.5   # spent 1.5x target CPA with 0 sales -> kill
+  fatigue:
+    max_frequency: 3.5      # people seeing it too often
+    min_ctr_pct: 0.7        # CTR fell below this -> creative is tired
+
+  creative_benchmarks:      # for video ads
+    good_hook_rate_pct: 30  # 3-sec views / impressions
+    good_hold_rate_pct: 25  # ThruPlays / 3-sec views
+    good_ctr_pct: 1.2
+
+# ---------------- Automatic actions ----------------
+actions:
+  dry_run: true             # true = only REPORT what it would do. Set false to act.
+  pause_losers: true
+  scale_winners: true
+  scale_up_pct: 20          # raise ad set daily budget by 20% (Meta-safe step)
+  max_daily_budget: 20000   # never scale an ad set above this (INR/day)
+
+# ---------------- Creative engine (Claude) ----------------
+creative_engine:
+  enabled: true
+  model: "claude-opus-5-5"
+  new_concepts: 6           # how many fresh ad concepts per run

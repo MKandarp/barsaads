@@ -1,0 +1,426 @@
+{
+ "_note": "FAKE DEMO DATA",
+ "insights": [
+  {
+   "ad_id": "1200000000000000",
+   "ad_name": "SAMPLE UGC Reel - unboxing + styling",
+   "adset_id": "230000",
+   "adset_name": "SAMPLE Adset 1",
+   "campaign_id": "2400",
+   "campaign_name": "SAMPLE Sales - Advantage+",
+   "spend": "18500",
+   "impressions": "103104",
+   "frequency": "2.1",
+   "inline_link_clicks": "1958",
+   "clicks": "2741",
+   "actions": [
+    {
+     "action_type": "link_click",
+     "value": "1958"
+    },
+    {
+     "action_type": "omni_add_to_cart",
+     "value": "176"
+    },
+    {
+     "action_type": "omni_purchase",
+     "value": "62"
+    },
+    {
+     "action_type": "video_view",
+     "value": "39179"
+    }
+   ],
+   "action_values": [
+    {
+     "action_type": "omni_purchase",
+     "value": "148800"
+    }
+   ],
+   "video_thruplay_watched_actions": [
+    {
+     "action_type": "video_view",
+     "value": "8722"
+    }
+   ]
+  },
+  {
+   "ad_id": "1200000000000001",
+   "ad_name": "SAMPLE Founder story - handmade process",
+   "adset_id": "230000",
+   "adset_name": "SAMPLE Adset 1",
+   "campaign_id": "2400",
+   "campaign_name": "SAMPLE Sales - Advantage+",
+   "spend": "14200",
+   "impressions": "71336",
+   "frequency": "1.8",
+   "inline_link_clicks": "1141",
+   "clicks": "1597",
+   "actions": [
+    {
+     "action_type": "link_click",
+     "value": "1141"
+    },
+    {
+     "action_type": "omni_add_to_cart",
+     "value": "102"
+    },
+    {
+     "action_type": "omni_purchase",
+     "value": "31"
+    },
+    {
+     "action_type": "video_view",
+     "value": "23540"
+    }
+   ],
+   "action_values": [
+    {
+     "action_type": "omni_purchase",
+     "value": "80600"
+    }
+   ],
+   "video_thruplay_watched_actions": [
+    {
+     "action_type": "video_view",
+     "value": "4963"
+    }
+   ]
+  },
+  {
+   "ad_id": "1200000000000002",
+   "ad_name": "SAMPLE Carousel - bestsellers under 1999",
+   "adset_id": "230001",
+   "adset_name": "SAMPLE Adset 2",
+   "campaign_id": "2400",
+   "campaign_name": "SAMPLE Sales - Advantage+",
+   "spend": "11800",
+   "impressions": "61409",
+   "frequency": "2.4",
+   "inline_link_clicks": "859",
+   "clicks": "1202",
+   "actions": [
+    {
+     "action_type": "link_click",
+     "value": "859"
+    },
+    {
+     "action_type": "omni_add_to_cart",
+     "value": "77"
+    },
+    {
+     "action_type": "omni_purchase",
+     "value": "21"
+    }
+   ],
+   "action_values": [
+    {
+     "action_type": "omni_purchase",
+     "value": "37800"
+    }
+   ]
+  },
+  {
+   "ad_id": "1200000000000003",
+   "ad_name": "SAMPLE Static - festive gifting offer",
+   "adset_id": "230001",
+   "adset_name": "SAMPLE Adset 2",
+   "campaign_id": "2400",
+   "campaign_name": "SAMPLE Sales - Advantage+",
+   "spend": "9600",
+   "impressions": "52764",
+   "frequency": "4.1",
+   "inline_link_clicks": "633",
+   "clicks": "886",
+   "actions": [
+    {
+     "action_type": "link_click",
+     "value": "633"
+    },
+    {
+     "action_type": "omni_add_to_cart",
+     "value": "56"
+    },
+    {
+     "action_type": "omni_purchase",
+     "value": "12"
+    }
+   ],
+   "action_values": [
+    {
+     "action_type": "omni_purchase",
+     "value": "26400"
+    }
+   ]
+  },
+  {
+   "ad_id": "1200000000000004",
+   "ad_name": "SAMPLE Reel - customer reviews montage",
+   "adset_id": "230002",
+   "adset_name": "SAMPLE Adset 3",
+   "campaign_id": "2400",
+   "campaign_name": "SAMPLE Sales - Advantage+",
+   "spend": "7300",
+   "impressions": "44653",
+   "frequency": "1.6",
+   "inline_link_clicks": "580",
+   "clicks": "812",
+   "actions": [
+    {
+     "action_type": "link_click",
+     "value": "580"
+    },
+    {
+     "action_type": "omni_add_to_cart",
+     "value": "52"
+    },
+    {
+     "action_type": "omni_purchase",
+     "value": "11"
+    },
+    {
+     "action_type": "video_view",
+     "value": "12949"
+    }
+   ],
+   "action_values": [
+    {
+     "action_type": "omni_purchase",
+     "value": "25300"
+    }
+   ],
+   "video_thruplay_watched_actions": [
+    {
+     "action_type": "video_view",
+     "value": "3575"
+    }
+   ]
+  },
+  {
+   "ad_id": "1200000000000005",
+   "ad_name": "SAMPLE Static - plain product on white",
+   "adset_id": "230002",
+   "adset_name": "SAMPLE Adset 3",
+   "campaign_id": "2400",
+   "campaign_name": "SAMPLE Sales - Advantage+",
+   "spend": "6400",
+   "impressions": "39445",
+   "frequency": "2.0",
+   "inline_link_clicks": "236",
+   "clicks": "330",
+   "actions": [
+    {
+     "action_type": "link_click",
+     "value": "236"
+    },
+    {
+     "action_type": "omni_add_to_cart",
+     "value": "21"
+    },
+    {
+     "action_type": "omni_purchase",
+     "value": "1"
+    }
+   ],
+   "action_values": [
+    {
+     "action_type": "omni_purchase",
+     "value": "2000"
+    }
+   ]
+  },
+  {
+   "ad_id": "1200000000000006",
+   "ad_name": "SAMPLE Video - brand film 60s",
+   "adset_id": "230003",
+   "adset_name": "SAMPLE Adset 4",
+   "campaign_id": "2400",
+   "campaign_name": "SAMPLE Sales - Advantage+",
+   "spend": "8900",
+   "impressions": "47844",
+   "frequency": "1.9",
+   "inline_link_clicks": "239",
+   "clicks": "334",
+   "actions": [
+    {
+     "action_type": "link_click",
+     "value": "239"
+    },
+    {
+     "action_type": "omni_add_to_cart",
+     "value": "21"
+    },
+    {
+     "action_type": "omni_purchase",
+     "value": "0"
+    },
+    {
+     "action_type": "video_view",
+     "value": "6698"
+    }
+   ],
+   "action_values": [
+    {
+     "action_type": "omni_purchase",
+     "value": "0"
+    }
+   ],
+   "video_thruplay_watched_actions": [
+    {
+     "action_type": "video_view",
+     "value": "1409"
+    }
+   ]
+  },
+  {
+   "ad_id": "1200000000000007",
+   "ad_name": "SAMPLE Static - 'New collection' text only",
+   "adset_id": "230003",
+   "adset_name": "SAMPLE Adset 4",
+   "campaign_id": "2400",
+   "campaign_name": "SAMPLE Sales - Advantage+",
+   "spend": "5200",
+   "impressions": "31430",
+   "frequency": "2.2",
+   "inline_link_clicks": "220",
+   "clicks": "308",
+   "actions": [
+    {
+     "action_type": "link_click",
+     "value": "220"
+    },
+    {
+     "action_type": "omni_add_to_cart",
+     "value": "19"
+    },
+    {
+     "action_type": "omni_purchase",
+     "value": "0"
+    }
+   ],
+   "action_values": [
+    {
+     "action_type": "omni_purchase",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "ad_id": "1200000000000008",
+   "ad_name": "SAMPLE Reel - trending audio try-on",
+   "adset_id": "230004",
+   "adset_name": "SAMPLE Adset 5",
+   "campaign_id": "2400",
+   "campaign_name": "SAMPLE Sales - Advantage+",
+   "spend": "900",
+   "impressions": "4852",
+   "frequency": "1.2",
+   "inline_link_clicks": "53",
+   "clicks": "74",
+   "actions": [
+    {
+     "action_type": "link_click",
+     "value": "53"
+    },
+    {
+     "action_type": "omni_add_to_cart",
+     "value": "4"
+    },
+    {
+     "action_type": "omni_purchase",
+     "value": "0"
+    },
+    {
+     "action_type": "video_view",
+     "value": "1504"
+    }
+   ],
+   "action_values": [
+    {
+     "action_type": "omni_purchase",
+     "value": "0"
+    }
+   ],
+   "video_thruplay_watched_actions": [
+    {
+     "action_type": "video_view",
+     "value": "487"
+    }
+   ]
+  }
+ ],
+ "creatives": {
+  "1200000000000000": {
+   "status": "ACTIVE",
+   "format": "video",
+   "primary_text": "Unboxed my order and I'm obsessed 😍 Here's how I styled it 3 ways…",
+   "headline": "Loved by 10,000+ customers",
+   "cta": "SHOP_NOW",
+   "thumbnail": null
+  },
+  "1200000000000001": {
+   "status": "ACTIVE",
+   "format": "video",
+   "primary_text": "Every piece is made by hand by artisans. Here's what goes into one…",
+   "headline": "Handmade. Not mass-made.",
+   "cta": "SHOP_NOW",
+   "thumbnail": null
+  },
+  "1200000000000002": {
+   "status": "ACTIVE",
+   "format": "carousel",
+   "primary_text": "Our bestsellers, all under ₹1,999. Free shipping + COD.",
+   "headline": "Bestsellers under ₹1,999",
+   "cta": "SHOP_NOW",
+   "thumbnail": null
+  },
+  "1200000000000003": {
+   "status": "ACTIVE",
+   "format": "image",
+   "primary_text": "Gift something they'll actually keep. Festive offer ends Sunday.",
+   "headline": "Festive Gifting Edit",
+   "cta": "SHOP_NOW",
+   "thumbnail": null
+  },
+  "1200000000000004": {
+   "status": "ACTIVE",
+   "format": "video",
+   "primary_text": "Don't take our word for it - here's what our customers say ⭐⭐⭐⭐⭐",
+   "headline": "Rated 4.8/5",
+   "cta": "SHOP_NOW",
+   "thumbnail": null
+  },
+  "1200000000000005": {
+   "status": "ACTIVE",
+   "format": "image",
+   "primary_text": "Shop our latest collection.",
+   "headline": "Shop Now",
+   "cta": "SHOP_NOW",
+   "thumbnail": null
+  },
+  "1200000000000006": {
+   "status": "ACTIVE",
+   "format": "video",
+   "primary_text": "Our story. Our craft. Our heritage.",
+   "headline": "The Brand Film",
+   "cta": "SHOP_NOW",
+   "thumbnail": null
+  },
+  "1200000000000007": {
+   "status": "ACTIVE",
+   "format": "image",
+   "primary_text": "New collection is live.",
+   "headline": "New Arrivals",
+   "cta": "SHOP_NOW",
+   "thumbnail": null
+  },
+  "1200000000000008": {
+   "status": "ACTIVE",
+   "format": "video",
+   "primary_text": "POV: you found your new favourite 👀",
+   "headline": "Try it on",
+   "cta": "SHOP_NOW",
+   "thumbnail": null
+  }
+ }
+}
