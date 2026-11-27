@@ -23,13 +23,17 @@ GH = "https://github.com/MKandarp/barsaads/blob/main/ads/sheet_ads"
 
 
 def kind(p):
-    t = (" ".join(p["tags"]) + " " + p["title"]).lower()
-    if re.search(r"\bset\b", t): return "set"
-    if "belt" in t: return "belt"
+    title = p["title"].lower(); t = (" ".join(p["tags"]) + " " + title).lower()
+    if re.search(r"\bset\b", title): return "set"
+    if "belt" in title: return "belt"
+    if "earring" in title or re.search(r"drops?\b|studs?\b|hoops?\b", title): return "earrings"
+    if re.search(r"ear ?cuff|no pierce", title): return "earcuff"
+    if re.search(r"\bring\b", title): return "ring"
+    if re.search(r"cuff|bracelet|bangle|hand", title): return "cuff"
+    if re.search(r"neck|chain|choker|necklace", title): return "necklace"
     if re.search(r"\bring\b|rings", t) and "earring" not in t: return "ring"
-    if re.search(r"ear ?cuff|no pierce", t): return "earcuff"
-    if re.search(r"cuff|bracelet|bangle|hand", t): return "cuff"
-    if re.search(r"neck|chain|choker|necklace", t): return "necklace"
+    if re.search(r"cuff|bracelet|bangle", t): return "cuff"
+    if re.search(r"neck|chain|choker", t): return "necklace"
     return "earrings"
 
 
@@ -53,12 +57,34 @@ CHAT = [("where is your {noun} from?? 😍", "₹{p}. Barsa. you're welcome 💛
         ("what do you want for christmas?? 🎄", "funny you should ask 👀 this."), ("need something for the sangeet!!", "sending you the link rn 💃")]
 
 
-def first_sentence(html):
+def first_sentence(html, title=""):
+    """A clean one-line description from the product page: 'Finish/Style' facts when present, else the first real sentence."""
     t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html or "")).replace("&amp;", "&").strip()
-    m = re.match(r"(.{30,220}?[.!])\s", t + " ")
-    s = (m.group(1) if m else t[:180]).strip()
-    s = re.sub(r"^Elevate your everyday style with ", "Meet ", s)
-    return s
+    t = re.sub(r"\s+([,.!])", r"\1", t)
+    fin = re.search(r"Finish:\s*([^:]+?)\s+(?:Style|Best|Perfect|SEO|Size|Material|Details|$)", t)
+    sty = re.search(r"Style:\s*([^:]+?)\s+(?:Best|Perfect|SEO|Size|Material|Finish|Details|$)", t)
+    if fin and sty:
+        f, st = fin.group(1).strip().rstrip("."), sty.group(1).strip().rstrip(".")
+        if len(st) < 70 and len(f) < 40 and "/" not in st and "/" not in f and len(st.split()) >= 2:
+            st = st.lower()
+            return f"{st[0].upper() + st[1:]} in premium brass with a {f.lower()} finish."
+    t = re.sub(r"^(Product Description:?\s*)", "", t)
+    t = re.sub(r"^((?:[A-Z][\w’']*[ ,–-]+){2,}?)(?=(?:Elegant|Delicate|Gracefully|Hypnotic|Subtle|Bold|Inspired|Make|Add|Meet)\b)", "", t)
+    t = re.sub(r"^Barsa [\w ’'-]+? (?=(?:Elegant|Delicate|Gracefully|Minimal|Subtle|Bold|Inspired)\b)", "", t)
+    t = t.replace(" • ", ". ").replace("•", "")
+    m = re.match(r"(.{30,200}?[.!])\s", t + " ")
+    out = (m.group(1) if m else t[:160]).strip()
+    if not m and len(out) > 90:  # run-on bullet text with no full stop: cut at the next capitalised word
+        mm = re.match(r"^(.{20,}?[a-z]) (?=[A-Z][a-z]+ )", out)
+        if mm: out = mm.group(1) + "."
+    short = re.sub(r"\s*\(.*?\)", "", re.sub(r"^Barsa\s*[-–]?\s*", "", title)).strip()
+    def _name(m):  # the site sometimes names a different product inside the description
+        n = m.group(1).strip()
+        return m.group(0) if (not short or n.lower() in short.lower() or short.lower() in n.lower()) else "Barsa " + short + m.group(2)
+    out = re.sub(r"Barsa ((?:[A-Z][\w-]*\s?){1,5}?)(\s(?:are|is|feature|features|bring|brings|celebrates|necklace|earrings|bracelet)\b)", _name, out)
+    if "silver" in short.lower():
+        out = out.replace("Golden", "Silver").replace("golden", "silver")
+    return out
 
 
 def price_line(p, m):
@@ -122,7 +148,12 @@ def copy_for(ad, prod):
     }
     h = heads[ad["layout"]]
     if len(h) > 40:
-        h = f"{title} – ₹{p:,}" if len(f"{title} – ₹{p:,}") <= 40 else fit(title)
+        short = re.sub(r"\s*\(.*?\)", "", title).strip()
+        for cand in (h.replace(title, short), f"{short} – ₹{p:,}", re.sub(r"\s+(Earrings|Necklace)$", "", short) + f" – ₹{p:,}", short):
+            if len(cand) <= 40:
+                h = cand; break
+        else:
+            h = fit(short)
     return "\n".join(body), h
 
 
@@ -139,7 +170,7 @@ def main(products_json, rows_json):
             imgs = [str(IMG / f"{handle}_{j}.jpg") for j in range(3) if (IMG / f"{handle}_{j}.jpg").exists()]
             prod = {"handle": handle, "title": re.sub(r"^Barsa\s*[-–]?\s*", "", raw["title"]).strip(), "price": int(float(v["price"])),
                     "mrp": int(float(v["compare_at_price"])) if v.get("compare_at_price") else None,
-                    "tags": raw["tags"], "desc": first_sentence(raw.get("body_html")),
+                    "tags": raw["tags"], "desc": first_sentence(raw.get("body_html"), raw["title"]),
                     "available": any(x["available"] for x in raw["variants"])}
             if not prod["available"]:
                 results.append({"row": row, "handle": handle, "oos": True}); continue
@@ -151,7 +182,8 @@ def main(products_json, rows_json):
             for n, ad in enumerate(ads, 1):
                 img = Path(imgs[min(ad["img"], len(imgs) - 1)]).name
                 badge = "★ Bestseller" if "tag__Bestseller" in prod["tags"] and ad["layout"].startswith("hero") else None
-                for sz, (w, h) in (("feed", (1080, 1350)), ("story", (1080, 1920))):
+                only = os.environ.get("RENDER_ONLY")
+                for sz, (w, h) in (() if only is not None and handle not in only.split(",") else (("feed", (1080, 1350)), ("story", (1080, 1920)))):
                     html = HERE / f"_tmp_fill_{sz}.html"
                     html.write_text(_html(ad["layout"], w, h, prod, imgs, img, ad["l1"], ad["l2"], badge), encoding="utf-8")
                     pg = pages[sz]; pg.goto(html.as_uri()); pg.wait_for_load_state("networkidle"); pg.evaluate("document.fonts.ready")
